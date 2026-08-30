@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime @default(now())
+  notes        Note[]
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  shares    Share[]
+}
+
+model Share {
+  id           String   @id @default(cuid())
+  noteId       String
+  note         Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  shareType    String   // "ONE_TIME" or "TIME_BASED"
+  accessType   String   // "PUBLIC" or "PASSWORD"
+  expiresAt    DateTime?
+  passwordHash String?
+  isUsed       Boolean  @default(false)
+  isRevoked    Boolean  @default(false)
+  viewCount    Int      @default(0)
+  token        String   @unique
+  createdAt    DateTime @default(now())
+}
